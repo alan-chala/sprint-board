@@ -1,10 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  TaskFilters,
+  type DueDateFilter,
+  type PriorityFilter,
+} from "./TaskFilters";
 import { TaskBoard } from "./TaskBoard";
 import { TaskFormSheet } from "./TaskFormSheet";
 import { useTasks } from "../hooks/useTasks";
 import type { Status, Task, TaskInput } from "../types";
+import {
+  isTaskDueThisWeek,
+  isTaskOverdue,
+  normalizeTaskSearch,
+} from "../utils";
 
 interface TaskWorkspaceProps {
   boardId: string;
@@ -16,10 +26,43 @@ type TaskSheetState =
   | null;
 
 export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
-  const { tasks, error, createTask, updateTask, deleteTask, clearError } =
-    useTasks();
+  const {
+    tasks,
+    error,
+    createTask,
+    updateTask,
+    moveTask,
+    deleteTask,
+    clearError,
+  } = useTasks();
   const [taskSheet, setTaskSheet] = useState<TaskSheetState>(null);
-  const boardTasks = tasks.filter((task) => task.boardId === boardId);
+  const [query, setQuery] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
+  const [dueDateFilter, setDueDateFilter] = useState<DueDateFilter>("all");
+  const boardTasks = useMemo(
+    () => tasks.filter((task) => task.boardId === boardId),
+    [boardId, tasks],
+  );
+  const visibleTasks = useMemo(() => {
+    const normalizedQuery = normalizeTaskSearch(query);
+
+    return boardTasks.filter((task) => {
+      const matchesQuery =
+        !normalizedQuery ||
+        normalizeTaskSearch(`${task.title} ${task.description ?? ""}`).includes(
+          normalizedQuery,
+        );
+      const matchesPriority =
+        priorityFilter === "all" || task.priority === priorityFilter;
+      const matchesDueDate =
+        dueDateFilter === "all" ||
+        (dueDateFilter === "overdue" && isTaskOverdue(task)) ||
+        (dueDateFilter === "this_week" && isTaskDueThisWeek(task)) ||
+        (dueDateFilter === "no_date" && !task.dueDate);
+
+      return matchesQuery && matchesPriority && matchesDueDate;
+    });
+  }, [boardTasks, dueDateFilter, priorityFilter, query]);
   const completedTaskCount = boardTasks.filter(
     (task) => task.status === "done",
   ).length;
@@ -48,6 +91,10 @@ export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
     const deleted = deleteTask(taskId);
     if (deleted) setTaskSheet(null);
     return deleted;
+  }
+
+  function handleMoveTask(taskId: string, status: Status) {
+    moveTask(taskId, status);
   }
 
   function handleSheetOpenChange(open: boolean) {
@@ -104,10 +151,20 @@ export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
         </div>
       )}
 
+      <TaskFilters
+        dueDate={dueDateFilter}
+        onDueDateChange={setDueDateFilter}
+        onPriorityChange={setPriorityFilter}
+        onQueryChange={setQuery}
+        priority={priorityFilter}
+        query={query}
+      />
+
       <TaskBoard
         onCreateTask={openCreateTask}
         onEditTask={openEditTask}
-        tasks={boardTasks}
+        onMoveTask={handleMoveTask}
+        tasks={visibleTasks}
       />
 
       {taskSheet && (
