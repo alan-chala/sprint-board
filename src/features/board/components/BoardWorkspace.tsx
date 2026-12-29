@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Ellipsis, Kanban, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TaskWorkspace } from "@/features/tasks";
 import {
   Sidebar,
   SidebarContent,
@@ -227,13 +228,6 @@ export function BoardWorkspace() {
                 Organiza tus proyectos en un solo lugar.
               </p>
             </div>
-            <Button
-              className="h-10 gap-2 rounded-lg px-4 text-sm cursor-pointer"
-              onClick={openCreateDialog}
-            >
-              <Plus size={17} />
-              Nuevo tablero
-            </Button>
           </div>
 
           {error && (
@@ -254,35 +248,7 @@ export function BoardWorkspace() {
           )}
 
           {activeBoard ? (
-            <section className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-[#d9d9dd] bg-[#fafafa] px-6 text-center">
-              <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-white text-[#55555e] shadow-sm ring-1 ring-[#e9e9eb]">
-                <Kanban size={23} />
-              </span>
-              <h2 className="text-base font-semibold">{activeBoard.name}</h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-[#65656d]">
-                Este tablero está listo para organizar tu trabajo. Puedes
-                cambiar su nombre o crear otros tableros desde el menú lateral.
-              </p>
-              <div className="mt-5 flex gap-2">
-                <Button
-                  className="rounded-lg cursor-pointer"
-                  onClick={() =>
-                    openRenameDialog(activeBoard.id, activeBoard.name)
-                  }
-                  variant="outline"
-                >
-                  <Pencil size={15} />
-                  Renombrar tablero
-                </Button>
-                <Button
-                  className="rounded-lg cursor-pointer"
-                  onClick={openCreateDialog}
-                >
-                  <Plus size={15} />
-                  Crear tablero
-                </Button>
-              </div>
-            </section>
+            <TaskWorkspace boardId={activeBoard.id} />
           ) : (
             <section className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-dashed border-[#d9d9dd] bg-[#fafafa] px-6 text-center">
               <span className="mb-4 flex size-12 items-center justify-center rounded-xl bg-white text-[#55555e] shadow-sm ring-1 ring-[#e9e9eb]">
