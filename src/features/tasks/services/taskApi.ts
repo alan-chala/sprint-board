@@ -128,6 +128,8 @@ export function updateTask(taskId: string, input: TaskInput): Task {
   const updatedTask: Task = {
     ...currentTask,
     ...normalizedInput,
+    description: normalizedInput.description,
+    dueDate: normalizedInput.dueDate,
     order:
       currentTask.status === normalizedInput.status
         ? currentTask.order
@@ -136,6 +138,23 @@ export function updateTask(taskId: string, input: TaskInput): Task {
 
   saveTasks(tasks.map((task) => (task.id === taskId ? updatedTask : task)));
   return updatedTask;
+}
+
+export function moveTask(taskId: string, status: Status): Task {
+  const tasks = readTasks();
+  const currentTask = tasks.find((task) => task.id === taskId);
+  if (!currentTask) throw new Error("No se encontró la tarea que quieres mover.");
+  if (!isStatus(status)) throw new Error("La columna de destino no es válida.");
+
+  if (currentTask.status === status) return currentTask;
+
+  const movedTask: Task = {
+    ...currentTask,
+    status,
+    order: nextOrder(tasks, currentTask.boardId, status),
+  };
+  saveTasks(tasks.map((task) => (task.id === taskId ? movedTask : task)));
+  return movedTask;
 }
 
 export function deleteTask(taskId: string): void {

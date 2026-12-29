@@ -3,17 +3,27 @@ import {
   Circle,
   CircleCheck,
   Clock3,
+  Ellipsis,
   Flag,
   type LucideIcon,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { Priority, Status, Task } from "../types";
+import { isTaskOverdue } from "../utils";
 
 interface TaskBoardProps {
   tasks: Task[];
   onCreateTask: (status: Status) => void;
   onEditTask: (task: Task) => void;
+  onMoveTask: (taskId: string, status: Status) => void;
 }
 
 const columns: {
@@ -68,45 +78,91 @@ function formatDueDate(dueDate: string): string {
 function TaskCard({
   task,
   onEdit,
+  onMove,
 }: {
   task: Task;
   onEdit: (task: Task) => void;
+  onMove: (taskId: string, status: Status) => void;
 }) {
+  const overdue = isTaskOverdue(task);
+
   return (
-    <article className="rounded-xl bg-white shadow-sm ring-1 ring-[#e6e6e9] transition-shadow hover:shadow-md">
-      <button
-        aria-label={`Editar tarea: ${task.title}`}
-        className="w-full cursor-pointer rounded-xl p-4 text-left"
-        onClick={() => onEdit(task)}
-        type="button"
-      >
-        <span className="block truncate text-sm font-semibold text-[#252529]">
-          {task.title}
-        </span>
-        {task.description && (
-          <span className="mt-1 block truncate text-xs text-[#696971]">
-            {task.description}
+    <article
+      className={`rounded-xl bg-white shadow-sm ring-1 transition-shadow hover:shadow-md ${
+        overdue ? "ring-rose-300" : "ring-[#e6e6e9]"
+      }`}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-3 p-3">
+        <button
+          aria-label={`Editar tarea: ${task.title}`}
+          className="col-start-1 row-start-1 w-full min-w-0 cursor-pointer rounded-lg py-1 text-left"
+          onClick={() => onEdit(task)}
+          type="button"
+        >
+          <span className="block truncate text-sm font-semibold text-[#252529]">
+            {task.title}
           </span>
-        )}
-        <span className="mt-3 flex items-center justify-between gap-2">
+          {task.description && (
+            <span className="mt-1 block truncate text-xs text-[#696971]">
+              {task.description}
+            </span>
+          )}
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={`Mover tarea: ${task.title}`}
+            className="col-start-2 row-start-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#73737b] hover:bg-[#f3f3f4] hover:text-[#19191b]"
+          >
+            <Ellipsis size={18} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-40">
+            <DropdownMenuGroup>
+              {columns
+                .filter((column) => column.status !== task.status)
+                .map((column) => (
+                  <DropdownMenuItem
+                    className="cursor-pointer"
+                    key={column.status}
+                    onClick={() => onMove(task.id, column.status)}
+                  >
+                    Mover a {column.title.toLocaleLowerCase("es")}
+                  </DropdownMenuItem>
+                ))}
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="col-span-2 row-start-2 flex w-full items-center justify-between gap-3">
           <Badge
-            className={`rounded-full px-2 ${priorityStyles[task.priority]}`}
+            className={`shrink-0 rounded-full px-2 ${priorityStyles[task.priority]}`}
             variant="outline"
           >
             <Flag aria-hidden="true" />
             {priorityLabels[task.priority]}
           </Badge>
-          <span className="flex items-center gap-1 text-xs text-[#65656d]">
+          <span
+            className={`flex shrink-0 items-center gap-1 whitespace-nowrap text-xs ${
+              overdue ? "font-medium text-rose-600" : "text-[#65656d]"
+            }`}
+          >
             <CalendarDays aria-hidden="true" size={14} />
-            {task.dueDate ? formatDueDate(task.dueDate) : "Sin fecha"}
+            {overdue
+              ? "Vencida"
+              : task.dueDate
+                ? formatDueDate(task.dueDate)
+                : "Sin fecha"}
           </span>
-        </span>
-      </button>
+        </div>
+      </div>
     </article>
   );
 }
 
-export function TaskBoard({ tasks, onCreateTask, onEditTask }: TaskBoardProps) {
+export function TaskBoard({
+  tasks,
+  onCreateTask,
+  onEditTask,
+  onMoveTask,
+}: TaskBoardProps) {
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
       {columns.map((column) => {
@@ -144,7 +200,12 @@ export function TaskBoard({ tasks, onCreateTask, onEditTask }: TaskBoardProps) {
 
             <div className="flex flex-col gap-3">
               {columnTasks.map((task) => (
-                <TaskCard key={task.id} onEdit={onEditTask} task={task} />
+                <TaskCard
+                  key={task.id}
+                  onEdit={onEditTask}
+                  onMove={onMoveTask}
+                  task={task}
+                />
               ))}
             </div>
 

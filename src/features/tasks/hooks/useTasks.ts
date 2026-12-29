@@ -3,9 +3,10 @@ import {
   createTask as createTaskRequest,
   deleteTask as deleteTaskRequest,
   getTasks,
+  moveTask as moveTaskRequest,
   updateTask as updateTaskRequest,
 } from "../services/taskApi";
-import type { Task, TaskInput } from "../types";
+import type { Status, Task, TaskInput } from "../types";
 
 interface InitialTaskState {
   tasks: Task[];
@@ -15,6 +16,7 @@ interface InitialTaskState {
 interface UseTasksResult extends InitialTaskState {
   createTask: (boardId: string, input: TaskInput) => boolean;
   updateTask: (taskId: string, input: TaskInput) => boolean;
+  moveTask: (taskId: string, status: Status) => boolean;
   deleteTask: (taskId: string) => boolean;
   clearError: () => void;
 }
@@ -84,7 +86,29 @@ export function useTasks(): UseTasksResult {
     }
   }, []);
 
+  const moveTask = useCallback((taskId: string, status: Status) => {
+    try {
+      const movedTask = moveTaskRequest(taskId, status);
+      setTasks((currentTasks) =>
+        currentTasks.map((task) => (task.id === taskId ? movedTask : task)),
+      );
+      setError(null);
+      return true;
+    } catch (cause) {
+      setError(getErrorMessage(cause));
+      return false;
+    }
+  }, []);
+
   const clearError = useCallback(() => setError(null), []);
 
-  return { tasks, error, createTask, updateTask, deleteTask, clearError };
+  return {
+    tasks,
+    error,
+    createTask,
+    updateTask,
+    moveTask,
+    deleteTask,
+    clearError,
+  };
 }
