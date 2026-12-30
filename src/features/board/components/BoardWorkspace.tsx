@@ -109,14 +109,14 @@ export function BoardWorkspace() {
       <Sidebar>
         <SidebarHeader className="pb-4">
           <a
-            aria-label="Tablio, inicio"
+            aria-label="Sprintboard, inicio"
             className="flex items-center gap-3 px-2 py-2 text-lg font-bold tracking-tight"
             href="/"
           >
             <span className="flex size-8 items-center justify-center rounded-lg bg-[#19191b] text-orange-400">
               <Kanban size={18} strokeWidth={2.5} />
             </span>
-            <span>Tablio</span>
+            <span>Sprintboard</span>
           </a>
         </SidebarHeader>
 
@@ -215,7 +215,7 @@ export function BoardWorkspace() {
         <header className="flex min-h-14 items-center gap-3 border-b border-[#e7e7e9] px-4 md:px-8">
           <SidebarTrigger className="cursor-pointer" />
           <span className="text-sm font-medium text-[#65656d]">
-            {activeBoard?.name ?? "Tablio"}
+            {activeBoard?.name ?? "Sprintboard"}
           </span>
         </header>
         <div className="min-w-0 flex-1 p-8 max-sm:p-5">
