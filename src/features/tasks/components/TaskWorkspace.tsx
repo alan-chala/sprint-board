@@ -32,6 +32,7 @@ export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
     createTask,
     updateTask,
     moveTask,
+    reorderTask,
     deleteTask,
     clearError,
   } = useTasks();
@@ -95,6 +96,14 @@ export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
 
   function handleMoveTask(taskId: string, status: Status) {
     moveTask(taskId, status);
+  }
+
+  function handleReorderTask(
+    taskId: string,
+    status: Status,
+    destinationIndex: number,
+  ) {
+    reorderTask(taskId, status, destinationIndex);
   }
 
   function handleSheetOpenChange(open: boolean) {
@@ -161,9 +170,11 @@ export function TaskWorkspace({ boardId }: TaskWorkspaceProps) {
       />
 
       <TaskBoard
+        allTasks={boardTasks}
         onCreateTask={openCreateTask}
         onEditTask={openEditTask}
         onMoveTask={handleMoveTask}
+        onReorderTask={handleReorderTask}
         tasks={visibleTasks}
       />
 

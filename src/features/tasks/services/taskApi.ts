@@ -143,18 +143,77 @@ export function updateTask(taskId: string, input: TaskInput): Task {
 export function moveTask(taskId: string, status: Status): Task {
   const tasks = readTasks();
   const currentTask = tasks.find((task) => task.id === taskId);
-  if (!currentTask) throw new Error("No se encontró la tarea que quieres mover.");
+  if (!currentTask)
+    throw new Error("No se encontró la tarea que quieres mover.");
   if (!isStatus(status)) throw new Error("La columna de destino no es válida.");
 
   if (currentTask.status === status) return currentTask;
 
-  const movedTask: Task = {
-    ...currentTask,
-    status,
-    order: nextOrder(tasks, currentTask.boardId, status),
-  };
-  saveTasks(tasks.map((task) => (task.id === taskId ? movedTask : task)));
-  return movedTask;
+  const destinationIndex = tasks.filter(
+    (task) => task.boardId === currentTask.boardId && task.status === status,
+  ).length;
+  const updatedTasks = reorderTask(taskId, status, destinationIndex);
+  return updatedTasks.find((task) => task.id === taskId)!;
+}
+
+export function reorderTask(
+  taskId: string,
+  destinationStatus: Status,
+  destinationIndex: number,
+): Task[] {
+  const tasks = readTasks();
+  const task = tasks.find((currentTask) => currentTask.id === taskId);
+  if (!task) throw new Error("No se encontró la tarea que quieres reordenar.");
+  if (!isStatus(destinationStatus)) {
+    throw new Error("La columna de destino no es válida.");
+  }
+  if (!Number.isInteger(destinationIndex) || destinationIndex < 0) {
+    throw new Error("La posición de destino no es válida.");
+  }
+
+  const sourceColumn = tasks
+    .filter(
+      (currentTask) =>
+        currentTask.boardId === task.boardId &&
+        currentTask.status === task.status &&
+        currentTask.id !== taskId,
+    )
+    .sort((first, second) => first.order - second.order);
+  const destinationColumn =
+    task.status === destinationStatus
+      ? sourceColumn
+      : tasks
+          .filter(
+            (currentTask) =>
+              currentTask.boardId === task.boardId &&
+              currentTask.status === destinationStatus,
+          )
+          .sort((first, second) => first.order - second.order);
+
+  const insertionIndex = Math.min(destinationIndex, destinationColumn.length);
+  const reorderedColumn = [...destinationColumn];
+  reorderedColumn.splice(insertionIndex, 0, {
+    ...task,
+    status: destinationStatus,
+    order: insertionIndex,
+  });
+
+  const changedTasks = new Map<string, Task>(
+    reorderedColumn.map((currentTask, index) => [
+      currentTask.id,
+      { ...currentTask, status: destinationStatus, order: index },
+    ]),
+  );
+  if (task.status !== destinationStatus) {
+    sourceColumn.forEach((currentTask, index) => {
+      changedTasks.set(currentTask.id, { ...currentTask, order: index });
+    });
+  }
+  const updatedTasks = tasks.map(
+    (currentTask) => changedTasks.get(currentTask.id) ?? currentTask,
+  );
+  saveTasks(updatedTasks);
+  return updatedTasks;
 }
 
 export function deleteTask(taskId: string): void {

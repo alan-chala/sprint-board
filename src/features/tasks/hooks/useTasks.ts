@@ -4,6 +4,7 @@ import {
   deleteTask as deleteTaskRequest,
   getTasks,
   moveTask as moveTaskRequest,
+  reorderTask as reorderTaskRequest,
   updateTask as updateTaskRequest,
 } from "../services/taskApi";
 import type { Status, Task, TaskInput } from "../types";
@@ -17,6 +18,11 @@ interface UseTasksResult extends InitialTaskState {
   createTask: (boardId: string, input: TaskInput) => boolean;
   updateTask: (taskId: string, input: TaskInput) => boolean;
   moveTask: (taskId: string, status: Status) => boolean;
+  reorderTask: (
+    taskId: string,
+    status: Status,
+    destinationIndex: number,
+  ) => boolean;
   deleteTask: (taskId: string) => boolean;
   clearError: () => void;
 }
@@ -100,6 +106,20 @@ export function useTasks(): UseTasksResult {
     }
   }, []);
 
+  const reorderTask = useCallback(
+    (taskId: string, status: Status, destinationIndex: number) => {
+      try {
+        setTasks(reorderTaskRequest(taskId, status, destinationIndex));
+        setError(null);
+        return true;
+      } catch (cause) {
+        setError(getErrorMessage(cause));
+        return false;
+      }
+    },
+    [],
+  );
+
   const clearError = useCallback(() => setError(null), []);
 
   return {
@@ -108,6 +128,7 @@ export function useTasks(): UseTasksResult {
     createTask,
     updateTask,
     moveTask,
+    reorderTask,
     deleteTask,
     clearError,
   };

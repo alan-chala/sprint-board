@@ -109,7 +109,7 @@ export function TaskFormSheet({
               </label>
               <Input
                 autoFocus
-                className="h-12 rounded-lg px-3 text-base"
+                className="h-12 rounded-lg px-3 text-base placeholder:text-sm"
                 defaultValue={task?.title ?? ""}
                 id="task-title"
                 name="title"
@@ -123,7 +123,7 @@ export function TaskFormSheet({
                 Descripción
               </label>
               <textarea
-                className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                className="min-h-32 w-full resize-y rounded-lg border border-input bg-transparent px-3 py-3 text-sm outline-none transition-colors placeholder:text-muted-foreground placeholder:text-sm focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
                 defaultValue={task?.description ?? ""}
                 id="task-description"
                 name="description"
